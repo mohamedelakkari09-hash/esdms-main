@@ -1,0 +1,189 @@
+<UserControl x:Class="ECDMS.Desktop.Views.MapView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:mapsui="clr-namespace:Mapsui.UI.Wpf;assembly=Mapsui.UI.Wpf"
+             xmlns:conv="clr-namespace:ECDMS.Desktop.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="860"
+             d:DesignWidth="1150"
+             Background="{DynamicResource Brush.Background}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:SeverityToColorConverter x:Key="SeverityToColor" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- الرأس -->
+        <StackPanel Grid.Row="0" Margin="28,22,28,12">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="🗺️" FontSize="24" VerticalAlignment="Center" />
+                <TextBlock Text="خريطة الحوادث" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="نقاط الحوادث والبلاغات الفعلية — انقر نقطة لعرض بطاقتها وفتح ملفها، والقياس بصلاحية map.measure فقط. مصدر الطبقة الأساسية يظهر في الشريط السفلي."
+                       FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Foreground="{DynamicResource Brush.TextSecondary}" />
+        </StackPanel>
+
+        <!-- منطقة الخريطة -->
+        <Grid Grid.Row="1">
+            <!-- الخريطة نفسها: LTR دائماً حتى لا تنقلب (06 أ1) -->
+            <mapsui:MapControl x:Name="MapControl"
+                               FlowDirection="LeftToRight"
+                               HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+
+            <!-- لوح الفلاتر أعلى اليمين -->
+            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,14,0"
+                    Width="268" Style="{StaticResource Style.Card}" Padding="12,10">
+                <StackPanel>
+                    <TextBlock Text="الطبقات والتصفية" FontSize="13.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.TextPrimary}" />
+
+                    <ComboBox ItemsSource="{Binding SeverityFilterOptions}"
+                              DisplayMemberPath="Label" SelectedItem="{Binding SelectedSeverityFilter, Mode=TwoWay}"
+                              Margin="0,8,0,0" />
+
+                    <CheckBox Content="إظهار الحوادث" IsChecked="{Binding ShowIncidents, Mode=TwoWay}"
+                              Margin="0,10,0,0" Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <CheckBox Content="إظهار البلاغات" IsChecked="{Binding ShowReports, Mode=TwoWay}"
+                              Margin="0,6,0,0" Foreground="{DynamicResource Brush.TextSecondary}" />
+
+                    <TextBlock FontSize="11.5" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.TextMuted}"
+                               Text="{Binding IncidentPoints.Count, StringFormat='النقاط المعروضة: {0} حادث — '}" />
+                    <TextBlock FontSize="11.5" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.TextMuted}"
+                               Text="{Binding ReportPoints.Count, StringFormat='+ {0} بلاغ'}" />
+
+                    <!-- القياس: يظهر فقط بصلاحية map.measure -->
+                    <StackPanel Visibility="{Binding CanMeasure, Converter={StaticResource BoolToVis}}">
+                        <Separator Margin="0,10,0,0" />
+                        <CheckBox Content="وضع القياس (نقرتان)" IsChecked="{Binding IsMeasuring, Mode=TwoWay}"
+                                  Margin="0,8,0,0" Foreground="{DynamicResource Brush.TextSecondary}" />
+                        <TextBlock Text="{Binding MeasureLabel}" FontSize="11.5" TextWrapping="Wrap"
+                                   Margin="0,4,0,0"
+                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                        <Button Content="مسح القياس" Command="{Binding ClearMeasureCommand}"
+                                HorizontalAlignment="Right" Margin="0,6,0,0" Padding="12,5" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- منع/أخطاء أعلى اليسار -->
+            <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,14,0,0" MaxWidth="430">
+                <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11"
+                        Margin="0,0,0,8">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding BlockedMessage}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding BlockedMessage}" FontSize="12.5" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.Warning}" />
+                </Border>
+
+                <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11"
+                        Margin="0,0,0,8">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ReportsBlockedMessage}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding ReportsBlockedMessage}" FontSize="12.5" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.Warning}" />
+                </Border>
+
+                <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.Danger}" />
+                </Border>
+            </StackPanel>
+
+            <!-- بطاقة النقطة المختارة أسفل اليمين -->
+            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,14"
+                    Width="300" Padding="12,10">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource Style.Card}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedPoint}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource Style.Chip}">
+                            <TextBlock Text="{Binding SelectedPoint.KindAr}" FontSize="10.5"
+                                       Foreground="{DynamicResource Brush.Brand}" />
+                        </Border>
+                        <TextBlock Text="{Binding SelectedPoint.ReferenceNo}" FontSize="12.5" FontWeight="SemiBold"
+                                   FlowDirection="LeftToRight" Margin="8,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding SelectedPoint.TitleLabel}" FontSize="12.5" Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.TextSecondary}" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Border Style="{StaticResource Style.Chip}"
+                                Visibility="{Binding SelectedPoint.IsIncident, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding SelectedPoint.SeverityAr}" FontSize="10"
+                                       Foreground="{Binding SelectedPoint.Severity, Converter={StaticResource SeverityToColor}}" />
+                        </Border>
+                        <Border Style="{StaticResource Style.Chip}" Margin="6,0,0,0"
+                                Visibility="{Binding SelectedPoint.IsIncident, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding SelectedPoint.StatusAr}" FontSize="10"
+                                       Foreground="{DynamicResource Brush.Brand}" />
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding SelectedPoint.TypeNameLabel}" FontSize="11" Margin="0,6,0,0"
+                               Foreground="{DynamicResource Brush.TextMuted}" />
+                    <TextBlock Text="{Binding SelectedPoint.MetaLabel}" FontSize="11" Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.TextMuted}" />
+
+                    <Button Style="{StaticResource Style.Button.Primary}" Content="فتح ملف الحادث"
+                            Command="{Binding OpenSelectedCommand}" Padding="16,6"
+                            HorizontalAlignment="Right" Margin="0,10,0,0"
+                            Visibility="{Binding SelectedPoint.IsIncident, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- شريط المصدر أسفل اليسار — يُملأ من الكود حسب الطبقة الفعلية -->
+            <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="14,0,0,14"
+                    Background="#CC1F2937" CornerRadius="6" Padding="10,5">
+                <TextBlock x:Name="AttributionText" Text="© OpenStreetMap contributors"
+                           FontSize="11" Foreground="#FFF3F4F6"
+                           FlowDirection="LeftToRight" />
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Integrations: external gateways behind Contracts interfaces. No network calls in V1. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ECDMS.Contracts\ECDMS.Contracts.csproj" />
+    <ProjectReference Include="..\ECDMS.Domain\ECDMS.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>ECDMS.IntegrationTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ECDMS.Domain\ECDMS.Domain.csproj" />
+    <ProjectReference Include="..\..\src\ECDMS.Application\ECDMS.Application.csproj" />
+    <ProjectReference Include="..\..\src\ECDMS.Infrastructure\ECDMS.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\ECDMS.Integrations\ECDMS.Integrations.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="FluentAssertions" />
+    <!-- T-16: قراءة Excel/PDF المصدَّر لمطابقته بحالة المصدر — PdfPig للاختبار فقط. -->
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="PdfPig" />
+  </ItemGroup>
+</Project>

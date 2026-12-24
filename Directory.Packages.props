@@ -1,0 +1,55 @@
+<Project>
+  <!--
+    Central Package Management — single source of truth for versions.
+    Every dependency is justified in docs/phase-0/03-architecture.md (tech table).
+    Versions verified against nuget.org on 2026-10-15.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- MVVM + hosting: standard .NET building blocks (MIT) -->
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.13" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.1" />
+
+    <!-- Data access: EF Core + PostgreSQL provider + snake_case conventions
+         (EF Core/Npgsql: PostgreSQL-2.0 & Npgsql; EFCore.NamingConventions: Apache-2.0) -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.13" />
+    <!-- Referenced directly by Infrastructure so consumers inherit the same Relational version
+         (without it Desktop/tests resolve Relational 10.0.4 via Npgsql and MSB3277 fires). -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.13" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
+
+    <!-- Structured file logging (Apache-2.0) — ADR-001/03-architecture -->
+    <PackageVersion Include="Serilog" Version="4.4.0" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+
+    <!-- Test stack (MIT) — FluentAssertions pinned to 7.x: last MIT-licensed major (v8+ is commercial) -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="NSubstitute" Version="6.2.0" />
+    <PackageVersion Include="FluentAssertions" Version="7.2.1" />
+
+    <!-- خريطة OSM محلية/متصلة (Mapsui MIT + BruTile MbTiles MIT) — phase-5، قرار D-07:
+         mapsui.readthedocs.io وnuget.org/mapsui.wpf (فُحص 2026-10-21). -->
+    <PackageVersion Include="Mapsui.Wpf" Version="5.1.0" />
+    <PackageVersion Include="BruTile.MbTiles" Version="6.0.0" />
+
+    <!-- تصدير التقارير (قرار D-08 — فُحصت nuget.org 2026-10-22):
+         QuestPDF برخصة Community المجانية (source-available) المشروطة بعدم تجاوز
+         إيرادات المزوّد 1$M — تُوثَّق استيفاءتها في docs/phase-5؛ البديل المسجَّل
+         عند تعذّر التوثيق PdfSharpCore (MIT).
+         ClosedXML برخصة MIT (MIT/X11) لتصدير Excel. -->
+    <PackageVersion Include="QuestPDF" Version="2026.9.1" />
+    <PackageVersion Include="ClosedXML" Version="0.105.1" />
+
+    <!-- قراءة PDF في اختبارات التصدير فقط (T-16) — PdfPig Apache-2.0، غير منشور بالتطبيق. -->
+    <PackageVersion Include="PdfPig" Version="0.1.12" />
+  </ItemGroup>
+</Project>

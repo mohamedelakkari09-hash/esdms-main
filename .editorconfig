@@ -1,0 +1,35 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{csproj,props,targets,sln,xml,json,yml,yaml}]
+indent_size = 2
+
+[*.cs]
+dotnet_sort_system_directives_first = true
+csharp_new_line_before_open_brace = all
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_diagnostic.CA1305.severity = none # string formatting culture handled explicitly where it matters
+
+[src/ECDMS.Infrastructure/Migrations/*.cs]
+# ملفات يُولّدها dotnet ef ولا تُحرَّر يدوياً (يُعاد توليدها عند كل ترحيل):
+#   CA1825/CA1861 — قواعد موجّهة لأكواد المسارات الساخنة المكتوبة يدوياً، وشكل الملف مفروض من الأداة.
+# أي تعديل يدوي على ترحيل يجب أن يمرّ بكل القواعد الأخرى كما هو مفعّل.
+dotnet_diagnostic.CA1825.severity = none
+dotnet_diagnostic.CA1861.severity = none
+
+[tests/**/*.cs]
+# قواعد لا تنطبق على أكواد الاختبار (لا تُشحن للمستخدم نهائياً):
+#   CA1707 — تسمية الاختبارات بأسلوب xUnit (snake_case) أوضح قراءةً في التقارير.
+#   CA1848/CA1873 — استدعاءات السجل في الاختبارات تتحقق من خط أنابيب التسجيل نفسه وليست مساراً ساخناً.
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none

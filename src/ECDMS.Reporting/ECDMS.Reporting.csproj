@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Reporting: report datasets + PDF/Excel exporters (QuestPDF/ClosedXML added in Phase 6). -->
+  <ItemGroup>
+    <ProjectReference Include="..\ECDMS.Domain\ECDMS.Domain.csproj" />
+    <ProjectReference Include="..\ECDMS.Contracts\ECDMS.Contracts.csproj" />
+  </ItemGroup>
+</Project>

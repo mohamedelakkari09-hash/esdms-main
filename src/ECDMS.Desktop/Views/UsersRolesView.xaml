@@ -1,0 +1,492 @@
+<UserControl x:Class="ECDMS.Desktop.Views.UsersRolesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1150"
+             Background="{DynamicResource Brush.Background}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,30">
+
+            <!-- رأس الشاشة -->
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="👤" FontSize="24" VerticalAlignment="Center" />
+                <TextBlock Text="المستخدمون والصلاحيات" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="بيانات فعلية من قاعدة البيانات: الحسابات والأدوار وحالة القفل والجلسات — كل إجراء مفروض الصلاحية ومدوَّن في التدقيق."
+                       FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Foreground="{DynamicResource Brush.TextSecondary}" />
+
+            <!-- لافتة المنع (لا صلاحية/وضع عرض) -->
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11"
+                    Margin="0,14,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BlockedMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding BlockedMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Warning}" />
+            </Border>
+
+            <!-- لافتة نجاح الإجراء -->
+            <Border Background="{DynamicResource Brush.BrandSoft}" CornerRadius="8" Padding="14,11"
+                    Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.TextSecondary}" />
+            </Border>
+
+            <!-- لافتة خطأ -->
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11"
+                    Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Danger}" />
+            </Border>
+
+            <!-- ═══ إنشاء مستخدم ═══ -->
+            <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="مستخدم جديد" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.TextPrimary}" />
+
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="اسم المستخدم (لاتيني)" FontSize="11.5"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource Style.TextBox}" FlowDirection="LeftToRight"
+                                     Text="{Binding NewUsername, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="الاسم الكامل" FontSize="11.5"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource Style.TextBox}"
+                                     Text="{Binding NewFullName, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="كلمة المرور (10 أحرف فأكثر مع رقم)" FontSize="11.5"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,0,4" />
+                            <PasswordBox Style="{StaticResource Style.PasswordBox}"
+                                         PasswordChanged="NewPassword_PasswordChanged" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="الأدوار عند الإنشاء" FontSize="11.5" Margin="0,12,0,4"
+                               Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <ItemsControl ItemsSource="{Binding NewRoleChecks}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                          Content="{Binding NameAr}"
+                                          FontSize="12.5" Margin="0,2,14,2"
+                                          Foreground="{DynamicResource Brush.TextPrimary}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Style="{StaticResource Style.Button.Primary}" Content="إنشاء المستخدم"
+                            Command="{Binding CreateUserCommand}"
+                            HorizontalAlignment="Right" Margin="0,12,0,0" Padding="18,7" />
+                </StackPanel>
+            </Border>
+
+            <!-- ═══ القائمة + تفاصيل الحساب المحدد ═══ -->
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="5*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="6*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- الحسابات -->
+                <Border Grid.Column="0" Style="{StaticResource Style.Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="الحسابات" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                            <TextBlock Text="{Binding Users.Count, StringFormat=' ({0})'}" FontSize="13"
+                                       Foreground="{DynamicResource Brush.TextMuted}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <ListBox ItemsSource="{Binding Users}"
+                                 SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
+                                 BorderThickness="0" Background="Transparent"
+                                 Margin="0,8,0,0" Height="380"
+                                 HorizontalContentAlignment="Stretch"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="8,7" />
+                                    <Setter Property="Margin" Value="0,1" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Username}" FontSize="13" FontWeight="SemiBold"
+                                                       FlowDirection="LeftToRight"
+                                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                                            <Border Style="{StaticResource Style.Chip}" Margin="8,0,0,0"
+                                                    Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="نشط" FontSize="10.5"
+                                                           Foreground="{DynamicResource Brush.Success}" />
+                                            </Border>
+                                            <Border Margin="6,0,0,0">
+                                                <Border.Style>
+                                                    <Style TargetType="Border" BasedOn="{StaticResource Style.Chip}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsLockedNow}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="مقفل" FontSize="10.5"
+                                                           Foreground="{DynamicResource Brush.Danger}" />
+                                            </Border>
+                                            <!-- الحساب معطّل: شارة صريحة لا يُستنتج المستخدم من غياب "نشط" -->
+                                            <Border Margin="6,0,0,0">
+                                                <Border.Style>
+                                                    <Style TargetType="Border" BasedOn="{StaticResource Style.Chip}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="معطّل" FontSize="10.5"
+                                                           Foreground="{DynamicResource Brush.Danger}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding FullName}" FontSize="12"
+                                                   Foreground="{DynamicResource Brush.TextSecondary}"
+                                                   Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                        <ItemsControl ItemsSource="{Binding RoleCodes}" Margin="0,4,0,0">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Style="{StaticResource Style.Chip}" Margin="0,0,5,2">
+                                                        <TextBlock Text="{Binding}" FontSize="10"
+                                                                   FlowDirection="LeftToRight"
+                                                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock Text="اختر حساباً لعرض تفاصيله وإدارته."
+                                   FontSize="11.5" Margin="0,8,0,0"
+                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- تفاصيل الحساب المحدد -->
+                <Border Grid.Column="2" Style="{StaticResource Style.Card}">
+                    <Grid>
+                        <!-- إرشاد حين لا اختيار -->
+                        <TextBlock Text="لم يُحدَّد حساب بعد. اختر حساباً من القائمة لعرض أدواره وحالته وإدارته."
+                                   FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Top"
+                                   Foreground="{DynamicResource Brush.TextMuted}" Margin="0,4,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedUser}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <StackPanel Visibility="{Binding SelectedUser, Converter={StaticResource BoolToVis}}"
+                                    VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="{Binding SelectedUser.Username}" FontSize="16" FontWeight="SemiBold"
+                                           FlowDirection="LeftToRight"
+                                           Foreground="{DynamicResource Brush.TextPrimary}" />
+                                <TextBlock Text="{Binding SelectedUser.FullName}" FontSize="13" Margin="0,2,0,0"
+                                           Foreground="{DynamicResource Brush.TextSecondary}" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Border Style="{StaticResource Style.Chip}">
+                                        <TextBlock FontSize="11">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="نشط" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Success}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelectedUser.IsActive}" Value="False">
+                                                            <Setter Property="Text" Value="معطّل" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                    <Border Margin="6,0,0,0">
+                                        <Border.Style>
+                                            <Style TargetType="Border" BasedOn="{StaticResource Style.Chip}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedUser.IsLockedNow}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="مقفل مؤقتاً بعد محاولات فاشلة" FontSize="11"
+                                                   Foreground="{DynamicResource Brush.Danger}" />
+                                    </Border>
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding SelectedUser.LastLoginLabel, StringFormat='آخر دخول: {0}'}"
+                                           FontSize="12" Margin="0,8,0,0"
+                                           Foreground="{DynamicResource Brush.TextSecondary}" />
+
+                                <TextBlock Text="{Binding SelectedUser.FailedAttempts, StringFormat='محاولات فاشلة متتالية: {0}'}"
+                                           FontSize="12" Margin="0,3,0,0"
+                                           Foreground="{DynamicResource Brush.TextSecondary}" />
+                            </StackPanel>
+
+                            <!-- الأدوار -->
+                            <TextBlock Text="الأدوار" FontSize="13.5" FontWeight="SemiBold" Margin="0,14,0,4"
+                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                            <ItemsControl ItemsSource="{Binding SelectedRoleChecks}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                  Content="{Binding NameAr}"
+                                                  FontSize="12.5" Margin="0,2,14,2"
+                                                  Foreground="{DynamicResource Brush.TextPrimary}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Style="{StaticResource Style.Button.Primary}" Content="حفظ الأدوار"
+                                        Command="{Binding SaveRolesCommand}" Padding="14,6" />
+                                <Button Style="{StaticResource Style.Button.Secondary}" Content="تعديل حالة الحساب"
+                                        Command="{Binding ToggleActiveCommand}" Padding="14,6" Margin="8,0,0,0" />
+                                <Button Content="فتح القفل"
+                                        Command="{Binding UnlockCommand}" Padding="14,6" Margin="8,0,0,0">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource Style.Button.Secondary}">
+                                            <Setter Property="IsEnabled" Value="False" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedUser.IsLockedNow}" Value="True">
+                                                    <Setter Property="IsEnabled" Value="True" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- إعادة ضبط كلمة المرور -->
+                            <TextBlock Text="إعادة ضبط كلمة المرور" FontSize="13.5" FontWeight="SemiBold"
+                                       Margin="0,16,0,4" Foreground="{DynamicResource Brush.TextPrimary}" />
+                            <TextBlock Text="تُبطل إعادة الضبط جلسات الحساب القائمة، ولا تُسجَّل كلمة المرور في أي سجل."
+                                       FontSize="11.5" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,0,6" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <PasswordBox Grid.Column="0" Style="{StaticResource Style.PasswordBox}"
+                                             FlowDirection="LeftToRight"
+                                             PasswordChanged="ResetPassword_PasswordChanged" />
+                                <Button Grid.Column="2" Style="{StaticResource Style.Button.Secondary}"
+                                        Content="إعادة الضبط" Padding="14,6"
+                                        Command="{Binding ResetPasswordCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ═══ مصفوفة الأدوار × الصلاحيات (role.manage) ═══ -->
+            <Border Style="{StaticResource Style.Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="مصفوفة الصلاحيات" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.TextPrimary}" />
+                    <TextBlock Text="55 صلاحية مقابل 10 أدوار — كل تغيير مفروض الصلاحية role.manage ومدوَّن في التدقيق بقوائم قبل/بعد. الصلاحيات الإدارية لا تُمنح لدور خارج sys_admin/ops_manager (phase-0/08)."
+                               FontSize="12.5" TextWrapping="Wrap" Margin="0,5,0,0"
+                               Foreground="{DynamicResource Brush.TextSecondary}" />
+
+                    <!-- لافتة منع المصفوفة (لا role.manage) -->
+                    <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11"
+                            Margin="0,10,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding MatrixBlockedMessage}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding MatrixBlockedMessage}" FontSize="12.5" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.Warning}" />
+                    </Border>
+
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- اختيار الدور -->
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="الدور" FontSize="11.5" Margin="0,0,0,4"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                            <ListBox ItemsSource="{Binding MatrixRoles}"
+                                     SelectedItem="{Binding SelectedMatrixRole, Mode=TwoWay}"
+                                     Width="210" Height="300"
+                                     BorderThickness="0" Background="Transparent">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="8,6" />
+                                        <Setter Property="Margin" Value="0,1" />
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding NameAr}" FontSize="12.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                                            <TextBlock FontSize="11" Margin="0,2,0,0"
+                                                       Foreground="{DynamicResource Brush.TextMuted}">
+                                                <Run Text="{Binding Code, Mode=OneWay}" />
+                                                <Run Text="—" />
+                                                <Run Text="{Binding PermissionCodes.Count, Mode=OneWay}" />
+                                                <Run Text="صلاحية" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+
+                        <!-- مربعات الصلاحيات مجمّعة حسب الوحدة -->
+                        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"
+                                      MaxHeight="340">
+                            <ItemsControl ItemsSource="{Binding MatrixGroups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,10">
+                                            <TextBlock Text="{Binding Module}" FontSize="12.5"
+                                                       FontWeight="SemiBold" Margin="0,0,0,4"
+                                                       Foreground="{DynamicResource Brush.Brand}" />
+                                            <ItemsControl ItemsSource="{Binding Items}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                                  Content="{Binding NameAr}" FontSize="12"
+                                                                  Margin="0,2,14,2"
+                                                                  ToolTip="{Binding Code}"
+                                                                  Foreground="{DynamicResource Brush.TextPrimary}" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- سبب التغيير + الحفظ -->
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="سبب التعديل (يُدوَّن في التدقيق — اختياري)" FontSize="11.5"
+                                       Margin="0,0,0,4"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                            <TextBox Style="{StaticResource Style.TextBox}"
+                                     Text="{Binding MatrixReason, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource Style.Button.Primary}"
+                                Content="حفظ صلاحيات الدور" Padding="18,7"
+                                VerticalAlignment="Bottom"
+                                Command="{Binding SaveMatrixCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

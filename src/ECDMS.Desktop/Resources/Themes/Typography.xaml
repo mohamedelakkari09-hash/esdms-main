@@ -1,0 +1,8 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+      الخطوط — معزولة عن بقية التطبيق (متطلب 8).
+      Segoe UI تحمل الحروف العربية على ويندوز 10/11، وتعمل مع RTL بلا إعداد إضافي.
+    -->
+    <FontFamily x:Key="Font.Family">Segoe UI, Arabic Typesetting</FontFamily>
+</ResourceDictionary>

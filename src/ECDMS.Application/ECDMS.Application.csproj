@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Application: use cases, application services, navigation, validation, abstractions. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ECDMS.Domain\ECDMS.Domain.csproj" />
+    <ProjectReference Include="..\ECDMS.Contracts\ECDMS.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- ILogger<T> contracts for services (Microsoft.Extensions.Logging.Abstractions only — no EF, no WPF). -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,31 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+artifacts/
+*.user
+*.suo
+
+# Local configuration and secrets — never committed (decision D-05)
+appsettings.Local.json
+*.local.json
+secrets.json
+*.pfx
+*.snk
+.env
+
+# Local map layer (built by tools/map — too large for Git, decision D-07)
+src/ECDMS.Desktop/map/*.mbtiles
+
+# Test / tooling
+TestResults/
+coverage*.json
+coverage*.xml
+.vs/
+.vscode/
+.idea/
+
+# Logs and local data
+logs/
+*.log
+data/attachments/

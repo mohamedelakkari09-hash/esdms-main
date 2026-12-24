@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>ECDMS.ArchitectureTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Referenced so rules can be asserted via reflection; Desktop is intentionally NOT referenced
+         (net10.0-windows cannot be referenced from net10.0; Desktop rules are source-based). -->
+    <ProjectReference Include="..\..\src\ECDMS.Domain\ECDMS.Domain.csproj" />
+    <ProjectReference Include="..\..\src\ECDMS.Contracts\ECDMS.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\ECDMS.Application\ECDMS.Application.csproj" />
+    <ProjectReference Include="..\..\src\ECDMS.Infrastructure\ECDMS.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\ECDMS.Reporting\ECDMS.Reporting.csproj" />
+    <ProjectReference Include="..\..\src\ECDMS.Integrations\ECDMS.Integrations.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="FluentAssertions" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,125 @@
+<UserControl x:Class="ECDMS.Desktop.Views.IncidentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:conv="clr-namespace:ECDMS.Desktop.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="760"
+             d:DesignWidth="1100"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource Brush.Background}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:SeverityToColorConverter x:Key="SeverityToColor" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,30">
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="⚠️" FontSize="24" VerticalAlignment="Center" />
+                <TextBlock Text="سجل الحوادث" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button Content="إنشاء حادث" Command="{Binding CreateIncidentCommand}"
+                    HorizontalAlignment="Right" Margin="0,0,0,0" Padding="18,7" />
+            <TextBlock Text="سجل الحوادث الفعلية برقم مرجعي INC-… مع الحالة والخطورة. افتح أي حادث للتفاصيل الكاملة، أو أنشئ حادثاً جديداً مباشرة."
+                       FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Foreground="{DynamicResource Brush.TextSecondary}" />
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,14,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BlockedMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding BlockedMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Warning}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Danger}" />
+            </Border>
+
+            <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="الحوادث" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                        <TextBlock Text="{Binding Incidents.Count, StringFormat=' ({0})'}" FontSize="13"
+                                   Margin="6,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                    </StackPanel>
+
+                    <ListBox ItemsSource="{Binding Incidents}"
+                             SelectedItem="{Binding SelectedIncident, Mode=TwoWay}"
+                             BorderThickness="0" Background="Transparent" Margin="0,8,0,0" Height="440"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="8,7" />
+                                <Setter Property="Margin" Value="0,1" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding ReferenceNo}" FontSize="13" FontWeight="SemiBold"
+                                                   FlowDirection="LeftToRight"
+                                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                                        <Border Style="{StaticResource Style.Chip}" Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding StatusAr}" FontSize="10.5"
+                                                       Foreground="{DynamicResource Brush.Brand}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Style.Chip}" Margin="6,0,0,0">
+                                            <TextBlock Text="{Binding SeverityAr}" FontSize="10.5"
+                                                       Foreground="{Binding Severity, Converter={StaticResource SeverityToColor}}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Title}" FontSize="12.5" Margin="0,2,0,0"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource Brush.TextSecondary}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                        <TextBlock Text="{Binding TypeName}" FontSize="11"
+                                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                                        <TextBlock Text="{Binding DiscoveredLabel}" FontSize="11" Margin="10,0,0,0"
+                                                   FlowDirection="LeftToRight"
+                                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Style="{StaticResource Style.Button.Primary}" Content="فتح التفاصيل"
+                                Command="{Binding OpenIncidentCommand}" Padding="18,7" />
+                        <Button Content="تحديث" Command="{Binding LoadCommand}"
+                                Margin="8,0,0,0" Padding="14,7" />
+                    </StackPanel>
+
+                    <TextBlock Text="لم يُحدد حادث بعد — اختر حادثاً من القائمة لعرض تفاصيله، أو اضغط 'إنشاء حادث' لتسجيل حادث جديد."
+                               FontSize="11.5" Margin="0,8,0,0"
+                               Foreground="{DynamicResource Brush.TextMuted}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

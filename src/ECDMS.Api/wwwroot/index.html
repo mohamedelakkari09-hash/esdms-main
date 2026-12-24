@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>بوابة بلاغات ECDMS</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; margin: 20px auto; max-width: 720px; padding: 0 16px; }
+    label { display: block; margin-top: 12px; }
+    input, textarea, select { box-sizing: border-box; width: 100%; padding: 8px; }
+    button { margin-top: 16px; padding: 9px 18px; }
+    #result { min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <h1>بوابة بلاغات المواطنين</h1>
+  <p>أرسل بلاغاً إلى البلدية. بيانات البلاغات غير معروضة للعامة.</p>
+  <form id="reportForm">
+    <label>وصف البلاغ
+      <textarea name="Title" required minlength="10" maxlength="200" rows="4"></textarea>
+    </label>
+    <label>نوع الحادثة
+      <select name="IncidentTypeId" id="typeSelect" required></select>
+    </label>
+    <label>الاسم <input name="ReporterName" maxlength="120" /></label>
+    <label>رقم الاتصال <input name="ReporterContact" maxlength="120" /></label>
+    <label>العنوان <input name="Address" maxlength="500" /></label>
+    <label>خط العرض <input name="Lat" type="number" min="-90" max="90" step="any" /></label>
+    <label>خط الطول <input name="Lon" type="number" min="-180" max="180" step="any" /></label>
+    <button id="submitButton" type="submit">إرسال البلاغ</button>
+  </form>
+  <p id="result" role="status" aria-live="polite"></p>
+
+  <script>
+    const result = document.getElementById('result');
+    const typeSelect = document.getElementById('typeSelect');
+
+    async function loadTypes() {
+      const response = await fetch('/api/public/incident-types');
+      if (!response.ok) throw new Error('تعذر تحميل أنواع الحوادث.');
+
+      const types = await response.json();
+      for (const type of types) {
+        const option = document.createElement('option');
+        option.value = type.id;
+        option.textContent = type.nameAr;
+        typeSelect.appendChild(option);
+      }
+    }
+
+    document.getElementById('reportForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const reportForm = event.currentTarget;
+      const button = document.getElementById('submitButton');
+      button.disabled = true;
+      result.textContent = 'جارٍ إرسال البلاغ...';
+
+      try {
+        const form = new FormData(reportForm);
+        const latitude = form.get('Lat');
+        const longitude = form.get('Lon');
+        const response = await fetch('/api/public/reports', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: form.get('Title'),
+            incidentTypeId: form.get('IncidentTypeId'),
+            reporterName: form.get('ReporterName'),
+            reporterContact: form.get('ReporterContact'),
+            address: form.get('Address'),
+            lat: latitude ? Number(latitude) : null,
+            lon: longitude ? Number(longitude) : null
+          })
+        });
+
+        if (!response.ok) throw new Error('تعذر إرسال البلاغ. حاول لاحقاً.');
+        const report = await response.json();
+        result.textContent = `تم استلام البلاغ. الرقم المرجعي: ${report.reference}`;
+        reportForm.reset();
+      } catch (error) {
+        result.textContent = error instanceof Error ? error.message : 'تعذر إرسال البلاغ.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    loadTypes().catch(error => {
+      result.textContent = error instanceof Error ? error.message : 'تعذر تحميل أنواع الحوادث.';
+    });
+  </script>
+</body>
+</html>

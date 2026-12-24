@@ -1,0 +1,6 @@
+@ECDMS.Api_HostAddress = http://localhost:5148
+
+GET {{ECDMS.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

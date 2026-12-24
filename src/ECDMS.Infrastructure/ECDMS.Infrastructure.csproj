@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Infrastructure: EF Core + Npgsql (Phase 2), Serilog setup, audit, attachments. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ECDMS.Domain\ECDMS.Domain.csproj" />
+    <ProjectReference Include="..\ECDMS.Application\ECDMS.Application.csproj" />
+    <ProjectReference Include="..\ECDMS.Contracts\ECDMS.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Data access (Phase 2 — docs/phase-0/07): EF Core + Npgsql + snake_case -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <!-- مباشر (لا عبر Design الخاص بـ PrivateAssets) ليتوارثه المستهلكون بنفس الإصدار. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- تصدير التقارير (D-08): QuestPDF Community + ClosedXML MIT — الترخيص في Directory.Packages.props -->
+    <PackageReference Include="QuestPDF" />
+    <PackageReference Include="ClosedXML" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Structured file logging wiring (Apache-2.0) — ADR-001, docs/phase-0/03 -->
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+</Project>

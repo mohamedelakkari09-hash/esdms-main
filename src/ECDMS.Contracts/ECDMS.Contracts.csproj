@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Contracts: shared exchange types + integration contracts. Depends on Domain only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ECDMS.Domain\ECDMS.Domain.csproj" />
+  </ItemGroup>
+</Project>

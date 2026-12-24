@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF desktop shell (net10.0-windows). EnableWindowsTargeting allows compiling on non-Windows
+    hosts for verification only; running the app requires Windows (ADR-001).
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>ECDMS.Desktop</RootNamespace>
+    <AssemblyName>ECDMS</AssemblyName>
+    <!-- NU1701 يبقى تحذيراً ظاهراً لا خطأً: SkiaSharp.Views.WPF وOpenTK.GLWpfControl
+         (تبع Mapsui.Wpf 5.1.0 — قرار D-07) توزّع أصول WPF بصيغة .NET Framework فقط،
+         وهي الصيغة المعتمدة لتشغيلها على WPF الحديث — لا يوجد بديل net*-windows لها.
+         التحقق الفعلي للتشغيل يتم على Windows (ADR-001) ويظل معلناً كقيد. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1701</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ECDMS.Domain\ECDMS.Domain.csproj" />
+    <ProjectReference Include="..\ECDMS.Contracts\ECDMS.Contracts.csproj" />
+    <ProjectReference Include="..\ECDMS.Application\ECDMS.Application.csproj" />
+    <ProjectReference Include="..\ECDMS.Infrastructure\ECDMS.Infrastructure.csproj" />
+    <ProjectReference Include="..\ECDMS.Reporting\ECDMS.Reporting.csproj" />
+    <ProjectReference Include="..\ECDMS.Integrations\ECDMS.Integrations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- MVVM source generators (MIT) — ADR-002 -->
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <!-- Generic host: DI + configuration + logging (MIT) — ADR-002 -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <!-- خريطة OSM (MIT) — المرحلة الخامسة، قرار D-07: طبقة محلية MBTiles مع أونلاين كاحتياط -->
+    <PackageReference Include="Mapsui.Wpf" />
+    <PackageReference Include="BruTile.MbTiles" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- طبقة الخريطة المحلية (تُبنى بأداة tools/map — وثيقة القراءة) — تُخفى عن Git لحجمها -->
+    <None Update="map\tripoli.mbtiles" Condition="Exists('map\tripoli.mbtiles')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="appsettings.Local.example.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- Local secrets stay out of Git and out of publish output (decision D-05),
+         but must reach bin/ so the app can read them at BaseDirectory. -->
+    <None Update="appsettings.Local.json" Condition="Exists('appsettings.Local.json')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+</Project>

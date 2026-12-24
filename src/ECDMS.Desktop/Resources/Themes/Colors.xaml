@@ -1,0 +1,38 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+      قاعدة الألوان — كل مظهر النظام معزول هنا (متطلب 8).
+      هوية حكومية رصينة: أزرق داكن + محايدات باردة + ألوان حالات مقروءة.
+      تغيير الهوية = تغيير هذا الملف فقط دون لمس أي كود أو قالب شاشة.
+    -->
+
+    <!-- الهوية -->
+    <SolidColorBrush x:Key="Brush.Brand" Color="#1F4E79" />
+    <SolidColorBrush x:Key="Brush.BrandDark" Color="#173C5E" />
+    <SolidColorBrush x:Key="Brush.BrandSoft" Color="#E7F0FA" />
+
+    <!-- الأسطح -->
+    <SolidColorBrush x:Key="Brush.Background" Color="#F4F6F9" />
+    <SolidColorBrush x:Key="Brush.Surface" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.SurfaceAlt" Color="#EDF1F6" />
+    <SolidColorBrush x:Key="Brush.Border" Color="#D8E0E9" />
+
+    <!-- النصوص -->
+    <SolidColorBrush x:Key="Brush.TextPrimary" Color="#1B2733" />
+    <SolidColorBrush x:Key="Brush.TextSecondary" Color="#4E5F70" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#7A8B9C" />
+    <SolidColorBrush x:Key="Brush.TextOnBrand" Color="#FFFFFF" />
+
+    <!-- حالات -->
+    <SolidColorBrush x:Key="Brush.Success" Color="#1E7B34" />
+    <SolidColorBrush x:Key="Brush.Warning" Color="#A15C00" />
+    <SolidColorBrush x:Key="Brush.WarningSoft" Color="#FFF4E1" />
+    <SolidColorBrush x:Key="Brush.Danger" Color="#B3261E" />
+    <SolidColorBrush x:Key="Brush.Disabled" Color="#9AA7B4" />
+
+    <!-- مستويات الخطورة — ألوان مميزة لكل مستوى (متطلب 8: لا اعتماد على اللون وحده، لكن ألوان مختلفة تساعد التفرقة البصرية) -->
+    <SolidColorBrush x:Key="Brush.Severity.Low" Color="#1E7B34" />      <!-- أخضر: منخفض -->
+    <SolidColorBrush x:Key="Brush.Severity.Medium" Color="#A15C00" />   <!-- برتقالي/ذهبي: متوسط -->
+    <SolidColorBrush x:Key="Brush.Severity.High" Color="#B3261E" />     <!-- أحمر: عاجل -->
+    <SolidColorBrush x:Key="Brush.Severity.Critical" Color="#7B1A7B" /> <!-- بنفسجي داكن: طارئ -->
+</ResourceDictionary>

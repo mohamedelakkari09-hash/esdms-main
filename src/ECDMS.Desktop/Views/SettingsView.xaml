@@ -1,0 +1,159 @@
+<UserControl x:Class="ECDMS.Desktop.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="860"
+             d:DesignWidth="1150"
+             Background="{DynamicResource Brush.Background}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,30">
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="⚙️" FontSize="24" VerticalAlignment="Center" />
+                <TextBlock Text="إعدادات النظام" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="الإعدادات الفعلية المسجَّلة في القاعدة خلف settings.manage — كل تعديل يُدوَّن بقيد تدقيق قبل/بعد، والخدمات تقرأ القيم وقت استعمالها لا وقت تعديلها."
+                       FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Foreground="{DynamicResource Brush.TextSecondary}" />
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,14,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BlockedMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding BlockedMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Warning}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.BrandSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.TextSecondary}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Danger}" />
+            </Border>
+
+<!-- تغيير شعار المنظومة -->
+                <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock Text="شعار المنظومة" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                        <TextBlock Text="اختر صورة من الجهاز (PNG, JPG, ICO, BMP) لتكون شعار المنظومة في شاشة الدخول."
+                                   FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Foreground="{DynamicResource Brush.TextSecondary}" />
+                        <Button Content="تغيير الشعار" Command="{Binding ChangeLogoCommand}"
+                                HorizontalAlignment="Right" Margin="0,10,0,0" Padding="18,7" />
+                    </StackPanel>
+                </Border>
+
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="7*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="5*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- جدول الإعدادات -->
+                <Border Grid.Column="0" Style="{StaticResource Style.Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="الإعدادات" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                            <TextBlock Text="{Binding Settings.Count, StringFormat=' ({0})'}" FontSize="13"
+                                       Margin="6,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Brush.TextMuted}" />
+                            <Button Content="تحديث" Command="{Binding LoadCommand}" Margin="12,0,0,0" Padding="14,7" />
+                        </StackPanel>
+
+                        <ListBox ItemsSource="{Binding Settings}"
+                                 SelectedItem="{Binding SelectedSetting, Mode=TwoWay}"
+                                 BorderThickness="0" Background="Transparent" Margin="0,8,0,0"
+                                 Height="480"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="8,6" />
+                                    <Setter Property="Margin" Value="0,1" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Key}" FontSize="12.5" FontWeight="SemiBold"
+                                                       FlowDirection="LeftToRight"
+                                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                                            <Border Style="{StaticResource Style.Chip}" Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding ValueJson}" FontSize="10.5"
+                                                           FlowDirection="LeftToRight"
+                                                           Foreground="{DynamicResource Brush.Brand}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding DescriptionAr}" FontSize="11" Margin="0,2,0,0"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                                        <TextBlock Text="{Binding UpdatedLabel}" FontSize="10.5" Margin="0,2,0,0"
+                                                   FlowDirection="LeftToRight"
+                                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+
+                <!-- تحرير الإعداد المحدد -->
+                <Border Grid.Column="2" Style="{StaticResource Style.Card}">
+                    <StackPanel>
+                        <TextBlock Text="تعديل الإعداد المحدد" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                        <TextBlock Text="{Binding SelectedSetting.Key}" FontSize="12.5" Margin="0,6,0,0"
+                                   FlowDirection="LeftToRight"
+                                   Foreground="{DynamicResource Brush.Brand}" />
+                        <TextBlock Text="{Binding SelectedSetting.DescriptionAr}" FontSize="11" Margin="0,4,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                        <TextBox Style="{StaticResource Style.TextBox}" Margin="0,10,0,0" Height="90"
+                                 AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                 Text="{Binding EditValue, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="القيمة بصيغة JSON: رقم صريح، أو نص بين علامتي تنصيص، أو قائمة [...] — النوع يجب أن يطابق القيمة الحالية."
+                                   FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                        <Button Style="{StaticResource Style.Button.Primary}" Content="حفظ بقيد التدقيق"
+                                Command="{Binding SaveCommand}"
+                                HorizontalAlignment="Right" Margin="0,10,0,0" Padding="18,7" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

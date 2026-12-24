@@ -1,0 +1,238 @@
+<UserControl x:Class="ECDMS.Desktop.Views.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="820"
+             d:DesignWidth="1150"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource Brush.Background}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,30">
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="📊" FontSize="24" VerticalAlignment="Center" />
+                <TextBlock Text="التقارير" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="كتالوج تقارير قائمة (لا مصمم مرئي): المعاينة استعلام حيّ للفترة، والتصدير PDF وExcel من الكيان المبني نفسه فلا تختلف أرقامه عنه (T-16)."
+                       FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Foreground="{DynamicResource Brush.TextSecondary}" />
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,14,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BlockedMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding BlockedMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Warning}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.BrandSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.TextSecondary}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Danger}" />
+            </Border>
+
+            <!-- اختيار التقرير والفترة -->
+            <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="التقرير والفترة" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.TextPrimary}" />
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <ComboBox Grid.Column="0" ItemsSource="{Binding Definitions}"
+                                  DisplayMemberPath="TitleAr"
+                                  SelectedItem="{Binding SelectedDefinition, Mode=TwoWay}" />
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="من تاريخ" FontSize="11"
+                                       Foreground="{DynamicResource Brush.TextMuted}" />
+                            <DatePicker SelectedDate="{Binding FromDate, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="إلى تاريخ" FontSize="11"
+                                       Foreground="{DynamicResource Brush.TextMuted}" />
+                            <DatePicker SelectedDate="{Binding ToDate, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <Button Content="تحديث الكتالوج" Command="{Binding LoadCommand}"
+                                    Margin="0,0,8,0" Padding="14,7" />
+                            <Button Style="{StaticResource Style.Button.Primary}"
+                                    Content="بناء المعاينة" Command="{Binding BuildCommand}"
+                                    Padding="18,7" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding BuiltLabel}" FontSize="11.5" Margin="0,8,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.TextMuted}" />
+                </StackPanel>
+            </Border>
+
+            <!-- المؤشرات -->
+            <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0"
+                    Visibility="{Binding HasPreview, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="مؤشرات التقرير" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.TextPrimary}" />
+                    <ItemsControl ItemsSource="{Binding Metrics}" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource Brush.BrandSoft}" CornerRadius="6"
+                                        Padding="10,7" Margin="0,0,8,8">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding LabelAr}" FontSize="11"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource Brush.TextSecondary}" />
+                                        <TextBlock Text="{Binding Value}" FontSize="16" FontWeight="Bold"
+                                                   Margin="0,2,0,0"
+                                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- جدول المعاينة -->
+            <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0"
+                    Visibility="{Binding HasPreview, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="معاينة الجدول" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                        <TextBlock Text="بنود الترويسة: الفترة والمعدّ والوقت ومستوى الاعتماد تُطبع في الملف المصدَّر."
+                                   FontSize="11" Margin="10,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                    </StackPanel>
+
+                    <StackPanel Margin="0,8,0,0" Visibility="{Binding HasRows, Converter={StaticResource BoolToVis}}"
+                                Background="{DynamicResource Brush.BrandSoft}">
+                        <ItemsControl ItemsSource="{Binding Headers}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="{Binding DataContext.ColumnCount, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontSize="12" FontWeight="SemiBold"
+                                               TextWrapping="Wrap" Margin="6,7,6,7"
+                                               Foreground="{DynamicResource Brush.TextPrimary}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  Visibility="{Binding HasRows, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding Rows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ItemsControl ItemsSource="{Binding}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="{Binding DataContext.ColumnCount, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" FontSize="11.5"
+                                                           TextWrapping="Wrap" Margin="6,5,6,5"
+                                                           Foreground="{DynamicResource Brush.TextSecondary}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <TextBlock Text="لا توجد سجلات في الفترة المحددة — المؤشرات أعلاه ما زالت من الاستعلام نفسه."
+                               FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Brush.TextMuted}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasRows}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Style="{StaticResource Style.Button.Secondary}"
+                                Content="تصدير Excel" Command="{Binding ExportExcelCommand}"
+                                Margin="0,0,8,0" Padding="16,7" />
+                        <Button Style="{StaticResource Style.Button.Primary}"
+                                Content="تصدير PDF" Command="{Binding ExportPdfCommand}"
+                                Padding="16,7" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ملاحظة الترخيص الصريحة (D-08) -->
+            <Border Background="{DynamicResource Brush.BrandSoft}" CornerRadius="8" Padding="14,11" Margin="0,14,0,0">
+                <TextBlock FontSize="11.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.TextMuted}">
+                    <Run Text="محركا التصدير: QuestPDF (رخصة Community — شرط الاستيفاء موثّق في وثائق المشروع، D-08) وClosedXML (رخصة MIT). " />
+                    <Run Text="ترويسة كل ملف تحمل تاريخ الإنشاء والمصدر والمعدّ ومستوى الاعتماد." />
+                </TextBlock>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

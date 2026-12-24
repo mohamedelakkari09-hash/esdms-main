@@ -1,0 +1,50 @@
+# ECDMS — حاوية قاعدة البيانات (+ حاوية اختبار اختيارية).
+#
+# الاستعمال على جهاز المطوّر (Windows مع Docker Desktop):
+#   1) ضع القيم في ملف .env بجوار هذا الملف (انسخ .env.example).
+#   2) docker compose up -d db        ← تشغيل PostgreSQL على المنفذ 5432.
+#   3) شغّل التطبيق المكتبي nativamente (WPF لا يعمل في حاوية Linux — ADR-001):
+#      dotnet run --project src/ECDMS.Desktop
+#      ووصلة الاتصال في appsettings.Local.json: Host=localhost;Port=5432;…
+#
+# تشغيل حزمة الاختبارات كاملة داخل الحاوية (Linux — بلا Windows):
+#   docker compose --profile test run --rm tests
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: ecdms-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ecdms}
+      POSTGRES_USER: ${POSTGRES_USER:-ecdms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ضع قيمة POSTGRES_PASSWORD في ملف .env — لا كلمات مرور داخل المستودع}
+    ports:
+      # منفذ مُعرَّف من .env — 5432 افتراضياً؛ غيّره إن كان منفذاً مشغولاً على جهازك.
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # بيانات تنجو إعادة التشغيل والحذف (احذفها صراحةً بـ docker compose down -v).
+      - ecdms-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  # حاوية اختبار اختيارية (docker compose --profile test run --rm tests):
+  # تبني وتُشغّل حزم الاختبار الثلاث على قاعدة حقيقية داخل الشبكة نفسها.
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    environment:
+      # اسم المضيف db يحله DNS الداخلي للحاويات — لا localhost.
+      ECDMS_TEST_CS: "Host=db;Port=5432;Database=ecdms_test;Username=${POSTGRES_USER:-ecdms};Password=${POSTGRES_PASSWORD}"
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["test"]
+
+volumes:
+  ecdms-pgdata:

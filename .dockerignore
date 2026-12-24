@@ -1,0 +1,31 @@
+# ECDMS — ما لا يدخل سياق حاوية الاختبار (Dockerfile.test).
+.git
+.gitignore
+
+# مخرجات بناء محلية — الحاوية تبني من الصفر بصيغة Release:
+**/bin/
+**/obj/
+artifacts/
+TestResults/
+coverage*.json
+coverage*.xml
+
+# ملفات محلية سرّية أو ضخمة — لا تُرفع مع السياق أبداً:
+.env
+appsettings.Local.json
+*.local.json
+secrets.json
+*.pfx
+*.snk
+src/ECDMS.Desktop/map/*.mbtiles
+
+# بيانات تشغيل ولقطات بيئة التطوير:
+logs/
+*.log
+data/attachments/
+
+# أدوات وبيئة IDE:
+.vs/
+.vscode/
+.idea/
+tools/

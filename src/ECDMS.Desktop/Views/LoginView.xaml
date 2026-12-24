@@ -1,0 +1,117 @@
+<UserControl x:Class="ECDMS.Desktop.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="760"
+             d:DesignWidth="1100"
+             Background="{DynamicResource Brush.Background}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Width="430" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+            <!-- هوية المنظومة -->
+            <Border Width="64" Height="64" CornerRadius="16" Background="{DynamicResource Brush.Brand}"
+                    HorizontalAlignment="Center">
+                <Grid>
+                    <Image x:Name="LogoImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Source="{Binding LogoPath}" />
+                    <TextBlock x:Name="LogoFallback" Text="E" FontSize="30" FontWeight="Bold" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+            <TextBlock Text="{Binding ApplicationName}" FontSize="19" FontWeight="SemiBold"
+                       TextAlignment="Center" TextWrapping="Wrap" Margin="0,14,0,0"
+                       Foreground="{DynamicResource Brush.TextPrimary}" />
+            <TextBlock Text="{Binding OrganizationName}" FontSize="12.5" TextAlignment="Center"
+                       Margin="0,4,0,0" Foreground="{DynamicResource Brush.TextSecondary}" />
+
+            <!-- بطاقة الدخول -->
+            <Border Style="{StaticResource Style.Card}" Margin="0,20,0,0">
+                <StackPanel>
+                    <TextBlock Text="تسجيل الدخول" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.TextPrimary}" />
+
+                    <TextBlock Text="اسم المستخدم" FontSize="12" Margin="0,14,0,4"
+                               Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <!-- اسم المستخدم معرّف LTR عادةً (حسابات النظام) -->
+                    <TextBox Style="{StaticResource Style.TextBox}"
+                             FlowDirection="LeftToRight"
+                             Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Text="كلمة المرور" FontSize="12" Margin="0,10,0,4"
+                               Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <PasswordBox Style="{StaticResource Style.PasswordBox}"
+                                 FlowDirection="LeftToRight"
+                                 PasswordChanged="PasswordBox_PasswordChanged" />
+
+                    <!-- زر الدخول الفعلي: يعمل عند جاهزية القاعدة، ومعطّل بوضوح حين لا تكون جاهزة -->
+                    <Button Style="{StaticResource Style.Button.Primary}"
+                            Content="تسجيل الدخول"
+                            Command="{Binding LoginCommand}"
+                            Margin="0,16,0,0" />
+
+                    <!-- حالة التحقق أثناء التنفيذ -->
+                    <TextBlock Text="جارٍ التحقق من الاعتماديات…"
+                               FontSize="11.5" TextAlignment="Center" Margin="0,8,0,0"
+                               Foreground="{DynamicResource Brush.TextSecondary}"
+                               Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+
+                    <!-- رسالة الفشل: عربية جاهزة، بلا تفاصيل تقنية -->
+                    <Border CornerRadius="6" Padding="10,8" Margin="0,10,0,0"
+                            Background="{DynamicResource Brush.WarningSoft}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding ErrorMessage}" FontSize="11.5" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.Danger}" />
+                    </Border>
+
+                    <!-- حالة قاعدة البيانات: صريحة في الحالتين — جاهز أو سبب المنع -->
+                    <Border CornerRadius="6" Padding="10,8" Margin="0,10,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource Brush.BrandSoft}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLoginEnabled}" Value="False">
+                                        <Setter Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding DatabaseStateMessage}"
+                                   FontSize="11.5" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.TextSecondary}" />
+                    </Border>
+
+                    <!-- فاصل -->
+                    <Grid Margin="0,16,0,0" Height="1">
+                        <Rectangle Fill="{DynamicResource Brush.Border}" />
+                    </Grid>
+
+                    <Button Style="{StaticResource Style.Button.Secondary}"
+                            Content="دخول بوضع العرض"
+                            Command="{Binding EnterDemoCommand}"
+                            Margin="0,14,0,0" />
+                    <TextBlock Text="للاطلاع على الواجهة فقط — دون أي صلاحيات فعلية ودون جلسة مصادقة."
+                               FontSize="11" TextWrapping="Wrap" TextAlignment="Center"
+                               Margin="0,8,0,0" Foreground="{DynamicResource Brush.TextMuted}" />
+                </StackPanel>
+            </Border>
+
+            <!-- حالة البناء الحقيقية -->
+            <TextBlock Text="المرحلة الثانية: قاعدة البيانات والمصادقة — حسابات محلية بجلسات وصلاحيات."
+                       FontSize="11" TextAlignment="Center" TextWrapping="Wrap" Margin="0,14,0,0"
+                       Foreground="{DynamicResource Brush.TextMuted}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

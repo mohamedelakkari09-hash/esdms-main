@@ -1,0 +1,33 @@
+name: Build ECDMS (WPF .NET 10)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout الكود
+        uses: actions/checkout@v4
+
+      - name: تثبيت .NET SDK 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: استعادة حزم NuGet
+        run: dotnet restore ECDMS.sln
+
+      - name: بناء الحل Release
+        run: dotnet build ECDMS.sln --configuration Release --no-restore
+
+      - name: رفع ملفات البناء كملف مُرفق (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecdms-desktop-release
+          path: src/ECDMS.Desktop/bin/Release/net10.0-windows/**
+          retention-days: 7

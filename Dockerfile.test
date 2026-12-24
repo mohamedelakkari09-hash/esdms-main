@@ -1,0 +1,29 @@
+# ECDMS — حاوية بناء واختبار (Linux): تبني وتُشغّل حزم الاختبار الثلاث.
+# WPF لا يُبنى هنا (net10.0-windows — ADR-001): الحل يُستدعى بمشروعات الاختبار
+# الثلاثة فقط التي تغطي Domain/Application/Infrastructure كاملة.
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS tester
+
+WORKDIR /src
+
+# أولاً ملفات الاستRestore (تغيّر أبطأ من الكود): حزم مشتركة ثم المشاريع.
+COPY Directory.Packages.props Directory.Build.props dotnet-tools.json ./
+COPY src/ECDMS.Domain/ECDMS.Domain.csproj src/ECDMS.Domain/
+COPY src/ECDMS.Contracts/ECDMS.Contracts.csproj src/ECDMS.Contracts/
+COPY src/ECDMS.Application/ECDMS.Application.csproj src/ECDMS.Application/
+COPY src/ECDMS.Infrastructure/ECDMS.Infrastructure.csproj src/ECDMS.Infrastructure/
+COPY src/ECDMS.Integrations/ECDMS.Integrations.csproj src/ECDMS.Integrations/
+COPY src/ECDMS.Reporting/ECDMS.Reporting.csproj src/ECDMS.Reporting/
+COPY tests/ECDMS.UnitTests/ECDMS.UnitTests.csproj tests/ECDMS.UnitTests/
+COPY tests/ECDMS.ArchitectureTests/ECDMS.ArchitectureTests.csproj tests/ECDMS.ArchitectureTests/
+COPY tests/ECDMS.IntegrationTests/ECDMS.IntegrationTests.csproj tests/ECDMS.IntegrationTests/
+RUN dotnet restore tests/ECDMS.IntegrationTests/ECDMS.IntegrationTests.csproj
+
+# ثم الكود كاملًا (بلا bin/obj وlogs بفضل .dockerignore).
+COPY . .
+
+# أمر افتراضي: الوحدة + المعمارية أولاً، ثم التكامل على القاعدة الحقيقية
+# (متغير ECDMS_TEST_CS تمريره من docker compose).
+CMD ["bash", "-c", \
+     "dotnet test tests/ECDMS.UnitTests --configuration Release --no-restore && \
+      dotnet test tests/ECDMS.ArchitectureTests --configuration Release --no-restore && \
+      dotnet test tests/ECDMS.IntegrationTests --configuration Release --no-restore"]

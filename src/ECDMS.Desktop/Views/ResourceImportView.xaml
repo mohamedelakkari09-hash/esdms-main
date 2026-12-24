@@ -1,0 +1,107 @@
+<UserControl x:Class="ECDMS.Desktop.Views.ResourceImportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="880"
+             d:DesignWidth="1150"
+             Background="{DynamicResource Brush.Background}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,30">
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="📥" FontSize="24" VerticalAlignment="Center" />
+                <TextBlock Text="استيراد الموارد" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="استيراد جماعي للمخزون الأولي من ملف Excel (.xlsx) أو CSV — يُدخل جميع أصول البلدية دفعة واحدة خلف resource.manage. الكود الموجود مسبقاً يُحدَّث (upsert)، والصفوف المعطوبة تُسجَّل أخطاؤها دون إسقاط بقية الدفعة."
+                       FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Foreground="{DynamicResource Brush.TextSecondary}" />
+
+            <!-- رسائل الحالة -->
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,14,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BlockedMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding BlockedMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Warning}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.BrandSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.TextSecondary}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Danger}" />
+            </Border>
+
+            <!-- اختيار الملف -->
+            <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="الملف المراد استيراده" FontSize="13" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Brush.TextSecondary}" />
+                        <TextBlock Text="(.csv أو .xlsx)" FontSize="12" VerticalAlignment="Center"
+                                   Margin="8,0,0,0" Foreground="{DynamicResource Brush.TextMuted}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBox Text="{Binding SelectedFile, Mode=OneWayToSource}" IsReadOnly="True"
+                                 Width="520" Margin="0,0,10,0"
+                                 Foreground="{DynamicResource Brush.TextPrimary}"
+                                 Background="{DynamicResource Brush.Surface}"
+                                 FlowDirection="LeftToRight" />
+                        <Button Content="استعراض…" Command="{Binding BrowseFileCommand}" Margin="0,0,10,0" Padding="14,7" />
+                        <Button Content="استيراد" Command="{Binding ImportCommand}" Padding="14,7" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- معاينة المحتوى -->
+            <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="معاينة الملف (أول 500 حرف)" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                    </StackPanel>
+                    <TextBox Text="{Binding ImportPreview, Mode=OneWay}" IsReadOnly="True"
+                             TextWrapping="Wrap" AcceptsReturn="True"
+                             Height="200" Margin="0,8,0,0"
+                             Foreground="{DynamicResource Brush.TextPrimary}"
+                             Background="{DynamicResource Brush.Surface}"
+                             FlowDirection="LeftToRight"
+                             VerticalScrollBarVisibility="Auto" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

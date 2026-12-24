@@ -1,0 +1,111 @@
+<UserControl x:Class="ECDMS.Desktop.Views.CreateIncidentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="900"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource Brush.Background}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,30" MaxWidth="700">
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="➕" FontSize="24" VerticalAlignment="Center" />
+                <TextBlock Text="إنشاء حادث جديد" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,14,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Danger}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.BrandSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.TextSecondary}" />
+            </Border>
+
+            <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="عنوان الحادث" FontSize="12.5" Margin="0,0,0,4"
+                               Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <TextBox Style="{StaticResource Style.TextBox}" Text="{Binding IncidentTitle, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Text="الوصف" FontSize="12.5" Margin="0,12,0,4"
+                               Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <TextBox Style="{StaticResource Style.TextBox}" Height="80" AcceptsReturn="True"
+                             TextWrapping="Wrap" VerticalContentAlignment="Top"
+                             Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Text="العنوان (موقع)" FontSize="12.5" Margin="0,12,0,4"
+                               Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <TextBox Style="{StaticResource Style.TextBox}" Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="خط العرض" FontSize="12.5" Margin="0,0,0,4"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                            <TextBox Style="{StaticResource Style.TextBox}" Width="140"
+                                     Text="{Binding Lat, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Margin="12,0,0,0">
+                            <TextBlock Text="خط الطول" FontSize="12.5" Margin="0,0,0,4"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                            <TextBox Style="{StaticResource Style.TextBox}" Width="140"
+                                     Text="{Binding Lon, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <Button Content="تحديد على الخريطة" Command="{Binding SelectOnMapCommand}"
+                                Margin="12,22,0,0" Padding="12,6" FontSize="11" VerticalAlignment="Bottom" />
+                    </StackPanel>
+
+<TextBlock Text="الخطورة" FontSize="12.5" Margin="0,12,0,4"
+                           Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <ComboBox ItemsSource="{Binding SeverityOptions}"
+                              DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding Severity, Mode=TwoWay}"
+                              Width="160" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button Content="بحث عنوان (Geocoding)" Command="{Binding SearchAddressCommand}"
+                                Padding="14,7" FontSize="11.5" />
+                        <TextBox Style="{StaticResource Style.TextBox}" Width="260" Margin="8,0,0,0"
+                                 Text="{Binding GeoQuery, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="أدخل عنواناً للبحث" />
+                    </StackPanel>
+                    <ListBox ItemsSource="{Binding GeoResults}" MaxHeight="120" Margin="0,4,0,0"
+                             SelectedItem="{Binding SelectedGeoResult, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayName}" FontSize="11" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Button Content="إنشاء الحادث" Command="{Binding CreateCommand}"
+                            Style="{StaticResource Style.Button.Primary}"
+                            HorizontalAlignment="Right" Margin="0,16,0,0" Padding="24,8" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

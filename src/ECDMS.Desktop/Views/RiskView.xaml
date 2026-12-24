@@ -1,0 +1,220 @@
+<UserControl x:Class="ECDMS.Desktop.Views.RiskView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="860"
+             d:DesignWidth="1150"
+             Background="{DynamicResource Brush.Background}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,30">
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="⚖️" FontSize="24" VerticalAlignment="Center" />
+                <TextBlock Text="تقييم المخاطر" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="معايير موزونة من القاعدة: نتيجة آلية على 100، ونتيجة يدوية لا تُحفظ بلا سبب تجاوز مكتوب — والأحدث يبطل السابق."
+                       FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Foreground="{DynamicResource Brush.TextSecondary}" />
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,14,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BlockedMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding BlockedMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Warning}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.BrandSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.TextSecondary}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Danger}" />
+            </Border>
+
+            <!-- اختيار الحادث -->
+            <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="الحادث" FontSize="13" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <ComboBox ItemsSource="{Binding IncidentOptions}"
+                              DisplayMemberPath="DisplayLabel" SelectedValuePath="Id"
+                              SelectedValue="{Binding SelectedIncident, Mode=TwoWay}"
+                              Width="440" Margin="10,0,0,0" />
+                    <Button Content="تحديث" Command="{Binding LoadCommand}" Margin="10,0,0,0" Padding="14,7" />
+                </StackPanel>
+            </Border>
+
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="6*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="5*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- نموذج التقييم -->
+                <Border Grid.Column="0" Style="{StaticResource Style.Card}">
+                    <StackPanel>
+                        <TextBlock Text="تقييم جديد" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+
+                        <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,9" Margin="0,8,0,0">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CriteriaBlockedMessage}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding CriteriaBlockedMessage}" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource Brush.Warning}" />
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <TextBlock Text="نوع التقييم" FontSize="12.5" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                            <ComboBox ItemsSource="{Binding KindOptions}"
+                                      SelectedValue="{Binding SelectedKind, Mode=TwoWay}"
+                                      Width="130" Margin="8,0,0,0" />
+                        </StackPanel>
+
+                        <ItemsControl ItemsSource="{Binding Criteria}" Margin="0,10,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource Brush.SurfaceAlt}" CornerRadius="6"
+                                            Padding="10,7" Margin="0,0,8,8" Width="230">
+                                        <StackPanel Orientation="Horizontal">
+                                            <StackPanel Width="150">
+                                                <TextBlock Text="{Binding NameAr}" FontSize="12" TextWrapping="Wrap"
+                                                           Foreground="{DynamicResource Brush.TextPrimary}" />
+                                                <TextBlock Text="{Binding WeightLabel}" FontSize="10.5"
+                                                           Foreground="{DynamicResource Brush.TextMuted}" />
+                                            </StackPanel>
+                                            <TextBox Style="{StaticResource Style.TextBox}" Width="46"
+                                                     HorizontalContentAlignment="Center"
+                                                     Text="{Binding ScoreText, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                <TextBlock Text="نتيجة يدوية (اختياري)" FontSize="12.5" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Brush.TextSecondary}" />
+                                <TextBox Style="{StaticResource Style.TextBox}" Width="70" Margin="8,0,0,0"
+                                         HorizontalContentAlignment="Center"
+                                         Text="{Binding ManualScoreText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <Button Grid.Column="4" Style="{StaticResource Style.Button.Primary}"
+                                    Content="حفظ التقييم" Command="{Binding AssessCommand}" Padding="18,7" />
+                        </Grid>
+
+                        <TextBox Style="{StaticResource Style.TextBox}" Margin="0,8,0,0"
+                                 Text="{Binding ManualReason, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="سبب تجاوز اليدوي (إلزامي إن أدخلت نتيجة يدوية)" FontSize="11"
+                                   Margin="0,3,0,0" Foreground="{DynamicResource Brush.TextMuted}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- سجل التقييمات -->
+                <Border Grid.Column="2" Style="{StaticResource Style.Card}">
+                    <StackPanel>
+                        <TextBlock Text="سجل تقييمات الحادث (الأحدث أولاً)" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+
+                        <ListBox ItemsSource="{Binding Assessments}"
+                                 SelectedItem="{Binding SelectedAssessment, Mode=TwoWay}"
+                                 BorderThickness="0" Background="Transparent" Margin="0,8,0,0" Height="330"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="8,6" />
+                                    <Setter Property="Margin" Value="0,1" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding KindAr}" FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                                            <Border Style="{StaticResource Style.Chip}" Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding StateLabel}" FontSize="10"
+                                                           Foreground="{DynamicResource Brush.Brand}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}"
+                                                       Text="{Binding EffectiveScore, StringFormat='النتيجة: {0}'}" />
+                                            <TextBlock FontSize="12" Margin="10,0,0,0"
+                                                       Foreground="{DynamicResource Brush.TextMuted}"
+                                                       Text="{Binding AutoScore, StringFormat='الآلية: {0}'}" />
+                                        </StackPanel>
+                                        <TextBlock FontSize="11" Margin="0,2,0,0"
+                                                   FlowDirection="LeftToRight"
+                                                   Foreground="{DynamicResource Brush.TextMuted}"
+                                                   Text="{Binding AssessedLabel}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <Button Style="{StaticResource Style.Button.Secondary}" Content="اعتماد التقييم المحدد"
+                                Command="{Binding ApproveCommand}"
+                                HorizontalAlignment="Right" Margin="0,10,0,0" Padding="16,7" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

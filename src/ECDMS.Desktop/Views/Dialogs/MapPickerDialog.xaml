@@ -1,0 +1,42 @@
+<Window x:Class="ECDMS.Desktop.Views.Dialogs.MapPickerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:mapsui="clr-namespace:Mapsui.UI.Wpf;assembly=Mapsui.UI.Wpf"
+        mc:Ignorable="d"
+        Title="تحديد موقع على الخريطة"
+        Height="600" Width="800"
+        WindowStartupLocation="CenterOwner"
+        FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{DynamicResource Brush.Brand}" Padding="16,12">
+            <StackPanel>
+                <TextBlock Text="انقر على الخريطة لتحديد موقع الحادث" FontSize="16" FontWeight="SemiBold" Foreground="White" />
+                <TextBlock Text="الإحداثيات المحددة: " FontSize="12" Foreground="White" Margin="0,4,0,0" />
+                <TextBlock x:Name="CoordinatesText" FontSize="12" Foreground="White" FlowDirection="LeftToRight" />
+            </StackPanel>
+        </Border>
+
+        <!-- Map -->
+        <mapsui:MapControl x:Name="MapControl"
+                           Grid.Row="1"
+                           FlowDirection="LeftToRight"
+                           HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+
+        <!-- Footer -->
+        <Border Grid.Row="2" Background="{DynamicResource Brush.Surface}" Padding="16,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Content="تأكيد" Click="Confirm_Click" Padding="24,8" Margin="0,0,8,0" />
+                <Button Content="إلغاء" Click="Cancel_Click" Padding="24,8" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

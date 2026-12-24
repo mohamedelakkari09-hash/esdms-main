@@ -1,0 +1,311 @@
+<UserControl x:Class="ECDMS.Desktop.Views.IncidentDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:conv="clr-namespace:ECDMS.Desktop.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="1150"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource Brush.Background}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:SeverityToColorConverter x:Key="SeverityToColor" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,30">
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="📄" FontSize="24" VerticalAlignment="Center" />
+                <TextBlock Text="تفاصيل الحادث" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="سجل الانتقالات إضافة-فقط (R-04)، والانتقال يمشي خلف جدول القواعد — السبب إلزامي حيث تلزمه والإغلاق ≥ 10 أحرف."
+                       FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Foreground="{DynamicResource Brush.TextSecondary}" />
+
+            <!-- لافتات الحالة -->
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,14,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding MissingMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding MissingMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Warning}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BlockedMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding BlockedMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Warning}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.BrandSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.TextSecondary}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Danger}" />
+            </Border>
+
+            <StackPanel Visibility="{Binding Incident, Converter={StaticResource BoolToVis}}">
+                <!-- بطاقة الحادث -->
+                <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Incident.ReferenceNo}" FontSize="17" FontWeight="SemiBold"
+                                       FlowDirection="LeftToRight"
+                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                            <Border Style="{StaticResource Style.Chip}" Margin="10,0,0,0">
+                                <TextBlock Text="{Binding StatusAr}" FontSize="11" Foreground="{DynamicResource Brush.Brand}" />
+                            </Border>
+                            <Border Style="{StaticResource Style.Chip}" Margin="6,0,0,0">
+                                <TextBlock Text="{Binding SeverityAr}" FontSize="11" Foreground="{Binding Incident.Severity, Converter={StaticResource SeverityToColor}}" />
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding Incident.Title}" FontSize="14.5" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                        <TextBlock Text="{Binding Incident.Description}" FontSize="12.5" TextWrapping="Wrap"
+                                   Margin="0,4,0,0" Foreground="{DynamicResource Brush.TextSecondary}" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock FontSize="12" Foreground="{DynamicResource Brush.TextMuted}"
+                                       Text="{Binding Incident.TypeName, StringFormat='النوع: {0}'}" />
+                            <TextBlock FontSize="12" Margin="14,0,0,0" Foreground="{DynamicResource Brush.TextMuted}"
+                                       Text="{Binding Incident.Address, StringFormat='الموقع: {0}'}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <TextBlock FontSize="12" Foreground="{DynamicResource Brush.TextMuted}"
+                                       Text="{Binding Incident.Lat, StringFormat='خط العرض: {0}'}" />
+                            <TextBlock FontSize="12" Margin="14,0,0,0" Foreground="{DynamicResource Brush.TextMuted}"
+                                       Text="{Binding Incident.Lon, StringFormat='خط الطول: {0}'}" />
+                            <Button Content="اتجاهات" Command="{Binding GetDirectionsCommand}"
+                                    Margin="14,0,0,0" Padding="12,4" FontSize="11" />
+                            <Button Content="تحديد على الخريطة" Command="{Binding SelectOnMapCommand}"
+                                    Margin="8,0,0,0" Padding="12,4" FontSize="11" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="خط العرض:" FontSize="11.5" Margin="0,0,4,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                            <TextBox Style="{StaticResource Style.TextBox}" Width="120" FontSize="11.5"
+                                     Text="{Binding EditableLat, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Text="خط الطول:" FontSize="11.5" Margin="12,0,4,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                            <TextBox Style="{StaticResource Style.TextBox}" Width="120" FontSize="11.5"
+                                     Text="{Binding EditableLon, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Content="حفظ الإحداثيات" Command="{Binding UpdateCoordinatesCommand}"
+                                    Margin="12,0,0,0" Padding="12,4" FontSize="11" />
+                        </StackPanel>
+
+                        <!-- بحث عنوان via Geocoding -->
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBox Style="{StaticResource Style.TextBox}" Width="260" FontSize="11.5"
+                                     Text="{Binding GeoQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="أدخل عنواناً للبحث (Geocoding)" />
+                            <Button Content="بحث" Command="{Binding SearchAddressCommand}"
+                                    Margin="8,0,0,0" Padding="12,4" FontSize="11" />
+                        </StackPanel>
+                        <ListBox ItemsSource="{Binding GeoResults}" MaxHeight="120" Margin="0,4,0,0"
+                                 SelectedItem="{Binding SelectedGeoResult, Mode=TwoWay}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DisplayName}" FontSize="11" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock FontSize="12" Margin="0,3,0,0" Foreground="{DynamicResource Brush.TextMuted}"
+                                   Text="{Binding Incident.CloseReason, StringFormat='سبب الإغلاق: {0}'}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Incident.CloseReason}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock FontSize="12" Margin="0,3,0,0" Foreground="{DynamicResource Brush.TextMuted}"
+                                   Text="{Binding Incident.ReopenReason, StringFormat='سبب إعادة الفتح: {0}'}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Incident.ReopenReason}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- انتقال الحالة -->
+                    <Border Grid.Column="0" Style="{StaticResource Style.Card}">
+                        <StackPanel>
+                            <TextBlock Text="انتقال الحالة" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                            <TextBlock Text="الحالة البديلة تُتحقق في الخدمة على جدول القواعد — الرفض يظهر برسالته الكاملة."
+                                       FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+
+<ComboBox ItemsSource="{Binding AllowedStatusOptions}"
+                                      DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectedValue="{Binding TargetStatus, Mode=TwoWay}"
+                                      Margin="0,10,0,0" />
+
+                             <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="12,10"
+                                     Margin="0,8,0,0"
+                                     Visibility="{Binding CloseReadinessMessage, Converter={StaticResource BoolToVis}}">
+                                 <TextBlock Text="{Binding CloseReadinessMessage}" FontSize="12" TextWrapping="Wrap"
+                                            Foreground="{DynamicResource Brush.Warning}" />
+                             </Border>
+
+                             <TextBlock Text="السبب (إلزامي حيث تلزمه القاعدة)" FontSize="11.5" Margin="0,10,0,4"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                            <TextBox Style="{StaticResource Style.TextBox}"
+                                     Text="{Binding TransitionReason, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock Text="ملاحظات (اختياري)" FontSize="11.5" Margin="0,8,0,4"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                            <TextBox Style="{StaticResource Style.TextBox}"
+                                     Text="{Binding TransitionNotes, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <Button Style="{StaticResource Style.Button.Primary}" Content="تنفيذ الانتقال"
+                                    Command="{Binding TransitionCommand}"
+                                    HorizontalAlignment="Right" Margin="0,10,0,0" Padding="18,7" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- تغيير الخطورة -->
+                    <Border Grid.Column="2" Style="{StaticResource Style.Card}">
+                        <StackPanel>
+                            <TextBlock Text="تغيير الخطورة" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                            <TextBlock Text="عملية منفصلة عن الانتقال (R-05): سبب إلزامي وقيد في التدقيق."
+                                       FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+
+                            <ComboBox ItemsSource="{Binding SeverityOptions}"
+                                      DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectedValue="{Binding TargetSeverity, Mode=TwoWay}"
+                                      Margin="0,10,0,0" />
+
+                            <TextBlock Text="سبب التغيير (إلزامي)" FontSize="11.5" Margin="0,10,0,4"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                            <TextBox Style="{StaticResource Style.TextBox}"
+                                     Text="{Binding SeverityReason, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <Button Style="{StaticResource Style.Button.Secondary}" Content="تغيير الخطورة"
+                                    Command="{Binding ChangeSeverityCommand}"
+                                    HorizontalAlignment="Right" Margin="0,10,0,0" Padding="18,7" />
+
+                            <Border Background="{DynamicResource Brush.SurfaceAlt}" CornerRadius="8"
+                                    Padding="12,10" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="ربط بلاغ بهذا الحادث" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Brush.TextPrimary}" />
+                                    <TextBlock Text="برقم البلاغ RPT-… — المنع يرفض الرابط المكرر."
+                                               FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource Brush.TextSecondary}" />
+                                    <TextBox Style="{StaticResource Style.TextBox}" FlowDirection="LeftToRight"
+                                             Margin="0,8,0,0"
+                                             Text="{Binding LinkReportReference, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Content="ربط البلاغ" Command="{Binding LinkReportCommand}"
+                                            HorizontalAlignment="Right" Margin="0,6,0,0" Padding="14,6" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- سجل الانتقالات -->
+                <Border Style="{StaticResource Style.Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="سجل الانتقالات الزمني (إضافة فقط)" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                        <ItemsControl ItemsSource="{Binding History}" Margin="0,10,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource Brush.SurfaceAlt}" CornerRadius="6"
+                                            Padding="12,8" Margin="0,0,0,6">
+                                        <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Brush.TextPrimary}"
+                                                       Text="{Binding FromAr}" />
+                                            <TextBlock FontSize="12.5" Margin="6,0,0,0"
+                                                       Foreground="{DynamicResource Brush.TextMuted}"
+                                                       Text="←" />
+                                            <TextBlock FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Brush.Brand}"
+                                                       Text="{Binding ToAr}" />
+                                                <TextBlock FontSize="11.5" Margin="12,0,0,0"
+                                                           Foreground="{DynamicResource Brush.TextMuted}"
+                                                           Text="{Binding ChangedBy, StringFormat='بواسطة {0}'}" />
+                                                <TextBlock FontSize="11.5" Margin="10,0,0,0"
+                                                           FlowDirection="LeftToRight"
+                                                           Foreground="{DynamicResource Brush.TextMuted}"
+                                                           Text="{Binding ChangedAtLabel}" />
+                                            </StackPanel>
+                                            <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"
+                                                       Foreground="{DynamicResource Brush.TextSecondary}"
+                                                       Text="{Binding Reason}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

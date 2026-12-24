@@ -1,0 +1,270 @@
+<UserControl x:Class="ECDMS.Desktop.Views.CoordinationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="860"
+             d:DesignWidth="1150"
+             Background="{DynamicResource Brush.Background}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,30">
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="🤝" FontSize="24" VerticalAlignment="Center" />
+                <TextBlock Text="الجهات والتنسيق" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="دليل الجهات الخارجية وطلبات الدعم برقم EXT-… — كل مراسلة تسجيل يدوي بلا إرسال آلي (D-09)، والرد والإغلاق يوثَّقان في الطلب نفسه."
+                       FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Foreground="{DynamicResource Brush.TextSecondary}" />
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,14,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BlockedMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding BlockedMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Warning}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.BrandSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.TextSecondary}" />
+            </Border>
+
+            <Border Background="{DynamicResource Brush.WarningSoft}" CornerRadius="8" Padding="14,11" Margin="0,10,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding ErrorMessage}" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.Danger}" />
+            </Border>
+
+            <!-- الحادث المرجعي للطلب الجديد -->
+            <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="الحادث المرجعي للطلب" FontSize="13" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <ComboBox ItemsSource="{Binding IncidentOptions}"
+                              DisplayMemberPath="DisplayLabel" SelectedItem="{Binding SelectedIncident, Mode=TwoWay}"
+                              Width="440" Margin="10,0,0,0" />
+                    <Button Content="تحديث" Command="{Binding LoadCommand}" Margin="10,0,0,0" Padding="14,7" />
+                </StackPanel>
+            </Border>
+
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="6*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="5*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- الطلبات + الرد + الإغلاق -->
+                <Border Grid.Column="0" Style="{StaticResource Style.Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="طلبات التنسيق (الأحدث أولاً)" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                            <TextBlock Text="{Binding Requests.Count, StringFormat=' ({0})'}" FontSize="13"
+                                       Margin="6,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Brush.TextMuted}" />
+                            <ComboBox ItemsSource="{Binding StatusFilterOptions}"
+                                      DisplayMemberPath="Label" SelectedItem="{Binding SelectedStatusFilter, Mode=TwoWay}"
+                                      Width="120" Margin="12,0,0,0" Padding="6,3" />
+                        </StackPanel>
+
+                        <ListBox ItemsSource="{Binding Requests}"
+                                 SelectedItem="{Binding SelectedRequest, Mode=TwoWay}"
+                                 BorderThickness="0" Background="Transparent" Margin="0,8,0,0" Height="270"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="8,6" />
+                                    <Setter Property="Margin" Value="0,1" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding ReferenceNo}" FontSize="12.5" FontWeight="SemiBold"
+                                                       FlowDirection="LeftToRight"
+                                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                                            <Border Style="{StaticResource Style.Chip}" Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding StatusAr}" FontSize="10.5"
+                                                           Foreground="{DynamicResource Brush.Brand}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding OrgNameAr}" FontSize="12.5" Margin="0,2,0,0"
+                                                   Foreground="{DynamicResource Brush.TextSecondary}" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                            <TextBlock Text="{Binding SupportType}" FontSize="11"
+                                                       Foreground="{DynamicResource Brush.TextMuted}" />
+                                            <TextBlock Text="{Binding LetterLabel}" FontSize="11" Margin="10,0,0,0"
+                                                       FlowDirection="LeftToRight"
+                                                       Foreground="{DynamicResource Brush.TextMuted}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                            <TextBlock FontSize="11" Foreground="{DynamicResource Brush.TextMuted}"
+                                                       Text="{Binding IncidentReferenceNo, StringFormat='الحادث: {0}'}" />
+                                            <TextBlock Text="{Binding ReferredLabel}" FontSize="11" Margin="10,0,0,0"
+                                                       FlowDirection="LeftToRight"
+                                                       Foreground="{DynamicResource Brush.TextMuted}" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding RespondedLabel}" FontSize="11" Margin="0,2,0,0"
+                                                   FlowDirection="LeftToRight"
+                                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                                        <TextBlock Text="{Binding NotesLabel}" FontSize="11" Margin="0,2,0,0"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <Separator Margin="0,10,0,0" />
+
+                        <!-- تسجيل رد الجهة: Received/Declined فقط (T-10) -->
+                        <TextBlock Text="تسجيل رد الجهة على الطلب المحدد" FontSize="13.5" FontWeight="SemiBold"
+                                   Margin="0,10,0,0"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <ComboBox ItemsSource="{Binding ResponseOptions}"
+                                      DisplayMemberPath="Label" SelectedItem="{Binding SelectedResponse, Mode=TwoWay}"
+                                      Width="180" />
+                            <Button Content="تسجيل الرد" Command="{Binding RecordResponseCommand}"
+                                    Margin="8,0,0,0" Padding="14,7" />
+                        </StackPanel>
+                        <TextBox Style="{StaticResource Style.TextBox}" Margin="0,8,0,0"
+                                 Text="{Binding ResponseNotes, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="ملاحظات الرد (تبقى مع الطلب)" FontSize="11" Margin="0,3,0,0"
+                                   Foreground="{DynamicResource Brush.TextMuted}" />
+
+                        <Separator Margin="0,10,0,0" />
+
+                        <!-- إغلاق الطلب: السبب إلزامي -->
+                        <TextBox Style="{StaticResource Style.TextBox}" Margin="0,10,0,0"
+                                 Text="{Binding CloseReason, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="سبب الإغلاق (إلزامي — ٥ أحرف فأكثر)" FontSize="11" Margin="0,3,0,0"
+                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                        <Button Style="{StaticResource Style.Button.Secondary}" Content="إغلاق الطلب المحدد"
+                                Command="{Binding CloseRequestCommand}"
+                                HorizontalAlignment="Right" Margin="0,8,0,0" Padding="16,7" />
+                    </StackPanel>
+                </Border>
+
+                <!-- دليل الجهات + نموذج فتح طلب -->
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource Style.Card}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="دليل الجهات الخارجية" FontSize="15" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Brush.TextPrimary}" />
+                                <TextBlock Text="{Binding Organizations.Count, StringFormat=' ({0})'}" FontSize="13"
+                                           Margin="6,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Brush.TextMuted}" />
+                            </StackPanel>
+
+                            <ListBox ItemsSource="{Binding Organizations}"
+                                     SelectedItem="{Binding SelectedOrganization, Mode=TwoWay}"
+                                     BorderThickness="0" Background="Transparent" Margin="0,8,0,0" Height="180"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="8,6" />
+                                        <Setter Property="Margin" Value="0,1" />
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding NameAr}" FontSize="12.5"
+                                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                                            <TextBlock Text="{Binding ContactInfo}" FontSize="11" Margin="0,2,0,0"
+                                                       Foreground="{DynamicResource Brush.TextMuted}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <!-- تحرير الدليل خلف refdata.manage — يخفيه غياب الصلاحية والخدمة ترفضه أيضاً -->
+                            <StackPanel>
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CanManageDirectory}" Value="False">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <Separator Margin="0,10,0,0" />
+                                <TextBlock Text="إضافة/تعديل جهة (refdata.manage)" FontSize="13" FontWeight="SemiBold"
+                                           Margin="0,10,0,0"
+                                           Foreground="{DynamicResource Brush.TextPrimary}" />
+                                <TextBlock Text="اختر جهة من القائمة لتعديلها أو اترك الحقل فارغاً لإضافة جهة جديدة — الاسم فريد في الدليل."
+                                           FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource Brush.TextMuted}" />
+                                <TextBox Style="{StaticResource Style.TextBox}" Margin="0,8,0,0"
+                                         Text="{Binding OrgName, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="اسم الجهة (إلزامي)" FontSize="11" Margin="0,3,0,0"
+                                           Foreground="{DynamicResource Brush.TextMuted}" />
+                                <TextBox Style="{StaticResource Style.TextBox}" Margin="0,8,0,0"
+                                         Text="{Binding OrgContactInfo, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="بيانات الاتصال (اختياري)" FontSize="11" Margin="0,3,0,0"
+                                           Foreground="{DynamicResource Brush.TextMuted}" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                    <Button Content="حفظ" Command="{Binding SaveOrganizationCommand}" Padding="16,7" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Style.Card}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="فتح طلب دعم جديد" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.TextPrimary}" />
+                            <TextBlock Text="الجهة من الدليل والحادث من القائمة أعلاه — الرقم EXT-… يولّده النظام داخل المعاملة."
+                                       FontSize="11.5" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource Brush.TextMuted}" />
+                            <TextBox Style="{StaticResource Style.TextBox}" Margin="0,8,0,0"
+                                     Text="{Binding SupportType, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Text="نوع الدعم المطلوب (إلزامي)" FontSize="11" Margin="0,3,0,0"
+                                       Foreground="{DynamicResource Brush.TextMuted}" />
+                            <TextBox Style="{StaticResource Style.TextBox}" Margin="0,8,0,0"
+                                     Text="{Binding LetterNo, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Text="رقم المخاطبة إن وُجد (اختياري)" FontSize="11" Margin="0,3,0,0"
+                                       Foreground="{DynamicResource Brush.TextMuted}" />
+                            <Button Style="{StaticResource Style.Button.Primary}" Content="فتح الطلب"
+                                    Command="{Binding CreateRequestCommand}"
+                                    HorizontalAlignment="Right" Margin="0,10,0,0" Padding="18,7" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

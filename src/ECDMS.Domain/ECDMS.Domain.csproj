@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Domain core: entities, enums, domain rules. No external dependencies (architecture rule). -->
+</Project>
